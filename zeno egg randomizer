@@ -1,0 +1,73 @@
+-- 🐾 Egg → Pet Table
+local petTable = {
+    ["Common Egg"] = { "Dog", "Bunny", "Golden Lab" },
+    ["Uncommon Egg"] = { "Chicken", "Black Bunny", "Cat", "Deer" },
+    ["Rare Egg"] = { "Pig", "Monkey", "Rooster", "Orange Tabby", "Spotted Deer" },
+    ["Legendary Egg"] = { "Cow", "Polar Bear", "Sea Otter", "Turtle", "Silver Monkey" },
+    ["Mythical Egg"] = { "Grey Mouse", "Brown Mouse", "Squirrel", "Red Fox", "Red Giant Ant" },
+    ["Bug Egg"] = { "Snail", "Caterpillar", "Giant Ant", "Praying Mantis", "Dragonfly" },
+    ["Bee Egg"] = { "Bee", "Honey Bee", "Bear Bee", "Petal Bee" },
+    ["Anti Bee Egg"] = { "Wasp", "Tarantula Hawk", "Moth", "Butterfly", "Disco Bee" },
+    ["Common Summer Egg"] = { "Starfish", "Seagull", "Crab" },
+    ["Rare Summer Egg"] = { "Sea Turtle", "Flamingo", "Toucan", "Seal", "Orangutan" },
+    ["Paradise Egg"] = { "Ostrich", "Peacock", "Capybara" },
+    ["Dinosaur Egg"] = { "Raptor", "Triceratops", "Stegosaurus", "T-Rex", "Pterodactyl", "Brontosaurus" },
+    ["Primal Egg"] = { "Spinosaurus", "Ankylosaurus", "Dilophosaurus", "Parasaurolophus", "Iguanodon" },
+    ["Zen Egg"] = { "Shiba Inu", "Nihonzaru", "Tanuki", "Tanchozuru", "Kappa", "Kitsune" },
+    ["Gourmet Egg"] = {
+        "Bagel Bunny",
+        "Pancake Mole",
+        "Sushi Bear",
+        "Spaghetti Sloth",
+        "French Fry Ferret"
+    }
+}
+
+-- 🔍 ESP Toggle logic using petTable
+local espEnabled = false
+EspButton.MouseButton1Click:Connect(function()
+    espEnabled = not espEnabled
+
+    if espEnabled then
+        EspButton.Text = "ESP ON ✅"
+        for _, egg in pairs(Workspace:GetDescendants()) do
+            if egg:IsA("Model") and petTable[egg.Name] then
+                -- Create highlight
+                local highlight = Instance.new("Highlight")
+                highlight.FillColor = Color3.fromRGB(0, 255, 0)
+                highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+                highlight.Parent = egg
+
+                -- Create label
+                local billboard = Instance.new("BillboardGui")
+                billboard.Size = UDim2.new(0, 200, 0, 50)
+                local adornee = egg.PrimaryPart or egg:FindFirstChildWhichIsA("BasePart")
+                if adornee then
+                    billboard.Adornee = adornee
+                end
+                billboard.AlwaysOnTop = true
+                billboard.Parent = egg
+
+                local textLabel = Instance.new("TextLabel")
+                textLabel.Size = UDim2.new(1, 0, 1, 0)
+                textLabel.BackgroundTransparency = 1
+                textLabel.TextColor3 = Color3.new(1, 1, 1)
+                textLabel.TextStrokeTransparency = 0
+                textLabel.Font = Enum.Font.SourceSansBold
+                textLabel.TextScaled = true
+                textLabel.Text = egg.Name .. "\n{" .. table.concat(petTable[egg.Name], ", ") .. "}"
+                textLabel.Parent = billboard
+            end
+        end
+    else
+        EspButton.Text = "ESP OFF ❌"
+        for _, egg in pairs(Workspace:GetDescendants()) do
+            for _, v in ipairs(egg:GetChildren()) do
+                if v:IsA("Highlight") or v:IsA("BillboardGui") then
+                    v:Destroy()
+                end
+            end
+        end
+    end
+end)
